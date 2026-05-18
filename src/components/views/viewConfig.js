@@ -24,14 +24,12 @@ const VIEW_CONFIG = {
     views: [
       { id: 'content', label: 'Content', icon: FileText },
       { id: 'wireframe', label: 'Wireframes', icon: Layers },
-      { id: 'architecture', label: 'System Architecture', icon: BarChart3 },
-      { id: 'mindmap', label: 'Design Thinking', icon: Lightbulb }
+      { id: 'architecture', label: 'System Architecture', icon: BarChart3 }
     ]
   },
   'infrastructure': {
     views: [
       { id: 'content', label: 'Content', icon: FileText },
-      { id: 'architecture', label: 'Cloud Architecture', icon: BarChart3 },
       { id: 'mindmap', label: 'DevOps Pipeline', icon: Lightbulb }
     ]
   },
@@ -51,20 +49,17 @@ const VIEW_CONFIG = {
   },
   'deployment': {
     views: [
-      { id: 'content', label: 'Content', icon: FileText },
-      { id: 'architecture', label: 'Deployment Flow', icon: BarChart3 }
+      { id: 'content', label: 'Content', icon: FileText }
     ]
   },
   'documentation': {
     views: [
-      { id: 'content', label: 'Content', icon: FileText },
-      { id: 'architecture', label: 'Doc Structure', icon: BarChart3 }
+      { id: 'content', label: 'Content', icon: FileText }
     ]
   },
   'monitoring': {
     views: [
-      { id: 'content', label: 'Content', icon: FileText },
-      { id: 'architecture', label: 'Monitoring Stack', icon: BarChart3 }
+      { id: 'content', label: 'Content', icon: FileText }
     ]
   }
 };

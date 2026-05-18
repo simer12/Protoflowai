@@ -76,12 +76,7 @@ export const sessionStorage = {
 
   // Get project prompt
   getProjectPrompt: () => {
-    try {
-      return window.sessionStorage.getItem(SESSION_KEYS.PROJECT_PROMPT) || '';
-    } catch (error) {
-      console.warn('Failed to load project prompt from session storage:', error);
-      return '';
-    }
+    return getSafeItem(SESSION_KEYS.PROJECT_PROMPT, '');
   },
 
   // Save API key (Note: Consider security implications in production)
@@ -91,12 +86,7 @@ export const sessionStorage = {
 
   // Get API key
   getApiKey: () => {
-    try {
-      return window.sessionStorage.getItem(SESSION_KEYS.API_KEY) || '';
-    } catch (error) {
-      console.warn('Failed to load API key from session storage:', error);
-      return '';
-    }
+    return getSafeItem(SESSION_KEYS.API_KEY, '');
   },
 
   // Save current step
@@ -106,12 +96,7 @@ export const sessionStorage = {
 
   // Get current step
   getCurrentStep: () => {
-    try {
-      return window.sessionStorage.getItem(SESSION_KEYS.CURRENT_STEP) || 'api_input';
-    } catch (error) {
-      console.warn('Failed to load current step from session storage:', error);
-      return 'api_input';
-    }
+    return getSafeItem(SESSION_KEYS.CURRENT_STEP, 'api_input');
   },
 
   // Clear all SDLC data from session storage

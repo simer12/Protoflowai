@@ -2,7 +2,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
-function Sidebar({ steps, currentStep, approved, generatedContent, isLoading, onDownloadWorkflow, onNavigateToStep, onShowMessage, onEnterPresentationMode, isCollapsed, onToggleCollapse }) {
+function Sidebar({ steps, currentStep, approved, generatedContent, isLoading, onDownloadWorkflow, onNavigateToStep, onShowMessage, isCollapsed, onToggleCollapse }) {
   const approvedCount = Object.values(approved).filter(Boolean).length;
   const totalSteps = steps.length - 1; 
   const progress = totalSteps > 0 ? (approvedCount / totalSteps) * 100 : 0;
@@ -177,19 +177,9 @@ function Sidebar({ steps, currentStep, approved, generatedContent, isLoading, on
           </>
         )}
         {currentStep !== 'api_input' && !isCollapsed && (
-          <>
-            <button 
-              onClick={onEnterPresentationMode}
-              className="mt-1 w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white font-bold py-2 px-3 rounded-lg transition-colors flex items-center justify-center gap-1 text-base"
-              title="Enter presentation mode for stakeholder demos"
-            >
-              <i className="fas fa-presentation-screen"></i>
-              🎯 Presentation Mode
-            </button>
-            <button onClick={() => onDownloadWorkflow(false)} className="mt-1 w-full bg-gray-700 hover:bg-gray-800 text-white font-bold py-2 px-3 rounded-lg transition-colors text-base">
-              📦 Download Full Workflow
-            </button>
-          </>
+          <button onClick={() => onDownloadWorkflow(false)} className="mt-1 w-full bg-gray-700 hover:bg-gray-800 text-white font-bold py-2 px-3 rounded-lg transition-colors text-base">
+            📦 Download Full Workflow
+          </button>
         )}
       </div>
     </aside>
@@ -213,7 +203,6 @@ Sidebar.propTypes = {
   onDownloadWorkflow: PropTypes.func,
   onNavigateToStep: PropTypes.func.isRequired,
   onShowMessage: PropTypes.func,
-  onEnterPresentationMode: PropTypes.func,
   isCollapsed: PropTypes.bool,
   onToggleCollapse: PropTypes.func,
 };
@@ -222,7 +211,6 @@ Sidebar.defaultProps = {
   isLoading: false,
   onDownloadWorkflow: () => {},
   onShowMessage: () => {},
-  onEnterPresentationMode: () => {},
   isCollapsed: false,
   onToggleCollapse: () => {},
 };

@@ -8,8 +8,14 @@ import { generateWireframeContent } from '../../utils/diagramContentGenerator';
  * Populated with screens and sections extracted from user stories and requirements
  */
 function WireframeView({ stepId, context, allGeneratedContent = {} }) {
-  const handleSave = (elements, deviceType) => {
-    console.log('Wireframe saved:', { elements, deviceType });
+  const handleSave = payload => {
+    try {
+      window.localStorage.setItem('protoflow-wireframe:last-saved', JSON.stringify(payload));
+    } catch (error) {
+      console.warn('Unable to persist wireframe payload:', error);
+    }
+
+    console.log('Wireframe saved:', payload);
   };
 
   // Generate wireframe content from context - screens and UI sections

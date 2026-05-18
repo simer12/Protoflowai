@@ -31,6 +31,9 @@ function ProjectHistory({ currentProjectId, onProjectSelect, onNewProject, onLog
     try {
       await projectService.deleteProject(projectId);
       setProjects(projects.filter(p => p.id !== projectId));
+      if (currentProjectId === projectId) {
+        onNewProject();
+      }
     } catch (err) {
       alert('Failed to delete project: ' + err.message);
     }
@@ -129,7 +132,7 @@ function ProjectHistory({ currentProjectId, onProjectSelect, onNewProject, onLog
             {projects.map(project => (
               <div
                 key={project.id}
-                onClick={() => onProjectSelect(project.id)}
+                onClick={() => onProjectSelect(project)}
                 className={`w-full text-left px-3 py-3 rounded-lg transition-all duration-200 group relative cursor-pointer ${
                   currentProjectId === project.id
                     ? 'bg-gray-700 text-white'

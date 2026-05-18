@@ -13,7 +13,6 @@ import {
   Toast,
   ChatbotAssistant,
   ChatbotToggle,
-  PresentationMode,
   DiagramShowcase,
   ErrorBoundary,
 } from './components';
@@ -32,7 +31,7 @@ import { projectService } from './utils/projectService';
 // Example: setApiKey(...) + sessionStorage.saveApiKey(...)
 // ❌ NEVER directly access window.sessionStorage - use the abstraction only
 
-function App({ currentProjectId, onProjectsRefresh }) {
+function App({ currentProjectId, selectedProjectSnapshot, onProjectsRefresh, onProjectUnavailable }) {
   const [apiKey, setApiKey] = useState(() => sessionStorage.getApiKey());
   const [projectPrompt, setProjectPrompt] = useState(() => sessionStorage.getProjectPrompt());
   const [currentStep, setCurrentStep] = useState(() => sessionStorage.getCurrentStep());
@@ -46,11 +45,6 @@ function App({ currentProjectId, onProjectsRefresh }) {
   // Chatbot state
   const [isChatbotOpen, setIsChatbotOpen] = useState(false);
   const [isChatLoading, setIsChatLoading] = useState(false);
-
-  // Presentation mode state
-  const [isPresentationMode, setIsPresentationMode] = useState(false);
-  const [presentationStep, setPresentationStep] = useState(1);
-  const [isDemoMode, setIsDemoMode] = useState(false);
 
   // Diagram showcase state
   const [showDiagramShowcase, setShowDiagramShowcase] = useState(false);
@@ -155,6 +149,45 @@ function App({ currentProjectId, onProjectsRefresh }) {
 
   // Load project data when a project is selected from history
   useEffect(() => {
+    const restoreProject = (project, steps = []) => {
+      setProjectId(project.id || currentProjectId);
+
+      const projectText = project.description || `Project: ${project.title || 'Untitled Project'}`;
+      setProjectPrompt(projectText);
+      sessionStorage.saveProjectPrompt(projectText);
+
+      setApiKey(project.api_key || '');
+      sessionStorage.saveApiKey(project.api_key || '');
+
+      const restoredContent = {};
+      const restoredApproved = {};
+      steps.forEach(step => {
+        restoredContent[step.step_id] = step.content;
+        restoredApproved[step.step_id] = step.approved || false;
+      });
+
+      setGeneratedContent(restoredContent);
+      sessionStorage.saveGeneratedContentBatch(restoredContent);
+
+      let stepToShow = project.current_step || 'api_input';
+      const isKnownStep = stepToShow === 'completion' || WORKFLOW_STEPS.some(step => step.id === stepToShow);
+      if (!isKnownStep) {
+        stepToShow = 'api_input';
+      }
+      if (stepToShow === 'api_input' && Object.keys(restoredContent).length > 0) {
+        const latestStepWithContent = [...WORKFLOW_STEPS]
+          .reverse()
+          .find(step => restoredContent[step.id] && restoredContent[step.id].trim().length > 0);
+        stepToShow = latestStepWithContent?.id || 'api_input';
+      }
+
+      setCurrentStep(stepToShow);
+      sessionStorage.saveCurrentStep(stepToShow);
+
+      setApproved(restoredApproved);
+      sessionStorage.saveApprovedStates(restoredApproved);
+    };
+
     const loadProject = async () => {
       if (!currentProjectId) {
         // Reset to new project state
@@ -169,7 +202,7 @@ function App({ currentProjectId, onProjectsRefresh }) {
         // Clear session storage
         sessionStorage.saveProjectPrompt('');
         sessionStorage.saveCurrentStep('api_input');
-        sessionStorage.saveGeneratedContent({});
+        sessionStorage.saveGeneratedContentBatch({});
         sessionStorage.saveApprovedStates({});
         sessionStorage.saveFeedbackStates({});
         sessionStorage.saveApiKey('');
@@ -180,50 +213,21 @@ function App({ currentProjectId, onProjectsRefresh }) {
       try {
         setIsLoading(true);
         const project = await projectService.getProject(currentProjectId);
-        
-        // Restore project data
-        setProjectId(currentProjectId);
-        if (project.title) {
-          // Extract project prompt from title or use description
-          const projectText = project.description || `Project: ${project.title}`;
-          setProjectPrompt(projectText);
-          sessionStorage.saveProjectPrompt(projectText);
-        }
-        
-        // Restore generated content from steps
-        const restoredContent = {};
-        const restoredApproved = {};
-        if (project.steps && Array.isArray(project.steps)) {
-          project.steps.forEach(step => {
-            restoredContent[step.step_id] = step.content;
-            restoredApproved[step.step_id] = step.approved || false;
-          });
-        }
-        setGeneratedContent(restoredContent);
-        sessionStorage.saveGeneratedContent(restoredContent);
-        
-        // Determine the step to navigate to - find first step with content
-        let stepToShow = 'api_input';
-        if (Object.keys(restoredContent).length > 0) {
-          // Find first non-null step content
-          for (const step of WORKFLOW_STEPS) {
-            if (restoredContent[step.id] && restoredContent[step.id].trim().length > 0) {
-              stepToShow = step.id;
-              break;
-            }
-          }
-        }
-        
-        setCurrentStep(stepToShow);
-        sessionStorage.saveCurrentStep(stepToShow);
-        
-        // Restore approved states from steps
-        setApproved(restoredApproved);
-        sessionStorage.saveApprovedStates(restoredApproved);
+        restoreProject(project, Array.isArray(project.steps) ? project.steps : []);
         
         setToast({ message: 'Project loaded successfully', type: 'success' });
       } catch (error) {
         console.error('Failed to load project:', error);
+        if (error.message === 'Project not found') {
+          if (selectedProjectSnapshot) {
+            restoreProject(selectedProjectSnapshot);
+            setToast({ message: 'Opened project from history. Saved step details could not be loaded.', type: 'info' });
+            return;
+          }
+          if (onProjectUnavailable) onProjectUnavailable();
+          setToast({ message: 'That project no longer exists. Starting a new project.', type: 'error' });
+          return;
+        }
         setToast({ message: 'Failed to load project', type: 'error' });
       } finally {
         setIsLoading(false);
@@ -231,32 +235,41 @@ function App({ currentProjectId, onProjectsRefresh }) {
     };
 
     loadProject();
-  }, [currentProjectId]);
+  }, [currentProjectId, selectedProjectSnapshot]);
 
   const handleStartWorkflow = async (key, prompt) => {
     setApiKey(key);
     setProjectPrompt(prompt);
-    setCurrentStep('requirements');
     
     // Save to session storage
     sessionStorage.saveApiKey(key);
     sessionStorage.saveProjectPrompt(prompt);
-    sessionStorage.saveCurrentStep('requirements');
 
     // Create project in database if this is a new project
+    let activeProjectId = projectId;
     if (!projectId) {
       try {
         const result = await projectService.createProject(
           prompt.split('\n')[0].substring(0, 100) || 'Untitled Project',
-          prompt
+          prompt,
+          key
         );
-        setProjectId(result.projectId);
+        activeProjectId = result.projectId;
+        setProjectId(activeProjectId);
         // Trigger refresh of projects list in sidebar
         if (onProjectsRefresh) onProjectsRefresh();
       } catch (error) {
         console.error('Failed to create project:', error);
         setToast({ message: 'Failed to save project to database', type: 'error' });
       }
+    }
+
+    setCurrentStep('requirements');
+    sessionStorage.saveCurrentStep('requirements');
+    if (activeProjectId) {
+      projectService.updateProject(activeProjectId, { current_step: 'requirements' }).catch(err => {
+        console.error('Failed to save project current step:', err);
+      });
     }
   };
 
@@ -282,6 +295,11 @@ function App({ currentProjectId, onProjectsRefresh }) {
     
     setCurrentStep(nextStep);
     sessionStorage.saveCurrentStep(nextStep);
+    if (projectId) {
+      projectService.updateProject(projectId, { current_step: nextStep }).catch(err => {
+        console.error('Failed to save project current step:', err);
+      });
+    }
   };
 
   const handleSubmitFeedback = (stepId, feedbackText) => {
@@ -317,9 +335,15 @@ function App({ currentProjectId, onProjectsRefresh }) {
     // Automatically move to the feedback phase for regeneration
     setCurrentStep(stepId);
     sessionStorage.saveCurrentStep(stepId);
+    if (projectId) {
+      projectService.updateProject(projectId, { current_step: stepId }).catch(err => {
+        console.error('Failed to save project current step:', err);
+      });
+    }
   };
 
   const handleNewProject = () => {
+    setProjectId(null);
     setProjectPrompt('');
     setCurrentStep('api_input');
     setApproved({});
@@ -335,6 +359,11 @@ function App({ currentProjectId, onProjectsRefresh }) {
     if (stepId === 'api_input' || generatedContent[stepId] || approved[stepId]) {
       setCurrentStep(stepId);
       sessionStorage.saveCurrentStep(stepId);
+      if (projectId) {
+        projectService.updateProject(projectId, { current_step: stepId }).catch(err => {
+          console.error('Failed to save project current step:', err);
+        });
+      }
       
       // Show success message when navigating to a step with content
       if (stepId !== 'api_input' && generatedContent[stepId]) {
@@ -379,28 +408,7 @@ function App({ currentProjectId, onProjectsRefresh }) {
     downloadFile(content, 'application/json', `${getDownloadFilename(isFinal ? 'final_workflow' : 'full_workflow', projectPrompt)}.json`);
   };
 
-  // Presentation mode handlers
-  const handleEnterPresentationMode = () => {
-    setIsPresentationMode(true);
-    setPresentationStep(1);
-    setIsDemoMode(false);
-    showMessage('Entered presentation mode', 'success');
-  };
 
-  const handleExitPresentationMode = () => {
-    setIsPresentationMode(false);
-    setIsDemoMode(false);
-    showMessage('Exited presentation mode', 'success');
-  };
-
-  const handlePresentationStepChange = (stepNumber) => {
-    setPresentationStep(stepNumber);
-  };
-
-  const handleToggleDemo = () => {
-    setIsDemoMode(!isDemoMode);
-    showMessage(`Demo mode ${!isDemoMode ? 'enabled' : 'disabled'}`, 'success');
-  };
 
   const handleToggleWorkflowSidebar = () => {
     setIsWorkflowSidebarCollapsed(prev => !prev);
@@ -425,7 +433,12 @@ function App({ currentProjectId, onProjectsRefresh }) {
           onUpdateContent={(newCode) => {
             setGeneratedContent(prev => {
               const updated = { ...prev, [currentStep]: newCode };
-              sessionStorage.saveGeneratedContent(updated);
+              sessionStorage.saveGeneratedContentBatch(updated);
+              if (projectId) {
+                projectService.saveProjectStep(projectId, currentStep, newCode, approved[currentStep] || false).catch(err => {
+                  console.error('Failed to save edited project step:', err);
+                });
+              }
               return updated;
             });
           }}
@@ -477,23 +490,6 @@ function App({ currentProjectId, onProjectsRefresh }) {
   return (
     <ErrorBoundary message="Failed to render application. Please refresh the page.">
       <div id="app" className="flex h-full overflow-hidden">
-      {/* Conditional rendering based on presentation mode */}
-      {isPresentationMode ? (
-        <PresentationMode
-          currentStep={presentationStep}
-          onStepChange={handlePresentationStepChange}
-          onExitPresentation={handleExitPresentationMode}
-          sdlcData={{
-            projectPrompt,
-            generatedContent,
-            approved,
-            workflowSteps: WORKFLOW_STEPS
-          }}
-          demoMode={isDemoMode}
-          onToggleDemo={handleToggleDemo}
-        />
-      ) : (
-        <>
           <Sidebar
             steps={WORKFLOW_STEPS}
             currentStep={currentStep}
@@ -503,7 +499,6 @@ function App({ currentProjectId, onProjectsRefresh }) {
             onDownloadWorkflow={handleDownloadWorkflow}
             onNavigateToStep={handleNavigateToStep}
             onShowMessage={showMessage}
-            onEnterPresentationMode={handleEnterPresentationMode}
             isCollapsed={isWorkflowSidebarCollapsed}
             onToggleCollapse={handleToggleWorkflowSidebar}
           />
@@ -542,8 +537,6 @@ function App({ currentProjectId, onProjectsRefresh }) {
             generatedContent={generatedContent}
             workflowSteps={WORKFLOW_STEPS}
           />
-        </>
-      )}
       
       {/* Diagram Showcase Modal */}
       {showDiagramShowcase && (

@@ -29,16 +29,8 @@ export const aiConfig = {
  * System prompts for different use cases
  */
 export const SYSTEM_PROMPTS = {
-  sdlc: `You are an expert assistant specialized in the Software Development Life Cycle and modern UI/UX design. 
-Your task is to provide detailed, professional, and well-structured output for each development phase.
-When generating code, prioritize:
-  1. Beautiful, modern UI design with professional aesthetics
-  2. Excellent user experience with smooth interactions
-  3. Responsive design that works on all devices
-  4. Accessibility and inclusive design patterns
-  5. Performance optimization
-  6. Security best practices
-
+  sdlc: `You are an expert assistant specialized in the Software Development Life Cycle. 
+Your task is to provide a detailed, professional, and well-structured output for each development phase. 
 The response should be in Markdown format, unless the step is 'Code Generation', in which case provide only the raw HTML code without markdown formatting or code blocks.`,
 
   chatbot: `You are a project assistant for a specific software development project. 

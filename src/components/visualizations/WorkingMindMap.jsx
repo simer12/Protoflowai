@@ -15,16 +15,60 @@ import {
 import '@xyflow/react/dist/style.css';
 import { Plus, Link, Unlink, Trash2 } from 'lucide-react';
 
-// Enhanced node component
+// Enhanced node component with editing capability
 const BasicNode = ({ data, selected }) => {
+  const [label, setLabel] = React.useState(data.label);
+  const isEditing = data.isEditing || false;
+  const onLabelChange = data.onLabelChange || (() => {});
+  const onEditEnd = data.onEditEnd || (() => {});
+
+  React.useEffect(() => {
+    setLabel(data.label);
+  }, [data.label]);
+
+  const handleChange = (e) => {
+    setLabel(e.target.value);
+  };
+
+  const handleBlur = () => {
+    if (label.trim()) {
+      onLabelChange(label);
+    } else {
+      setLabel(data.label);
+    }
+    onEditEnd();
+  };
+
+  const handleKeyDown = (e) => {
+    if (e.key === 'Enter') {
+      handleBlur();
+    } else if (e.key === 'Escape') {
+      setLabel(data.label);
+      onEditEnd();
+    }
+  };
+
   return (
-    <div className={`px-4 py-2 shadow-lg rounded-lg bg-blue-500 text-white border-2 ${selected ? 'border-yellow-400 ring-2 ring-yellow-200' : 'border-blue-600'} transition-all`}>
+    <div className={`px-4 py-2 shadow-lg rounded-lg bg-blue-500 text-white border-2 cursor-pointer ${selected ? 'border-yellow-400 ring-2 ring-yellow-200' : 'border-blue-600'} transition-all`}>
       <Handle type="target" position={Position.Top} className="w-3 h-3 bg-white border-2 border-blue-500" />
       <Handle type="source" position={Position.Bottom} className="w-3 h-3 bg-white border-2 border-blue-500" />
       <Handle type="target" position={Position.Left} className="w-3 h-3 bg-white border-2 border-blue-500" />
       <Handle type="source" position={Position.Right} className="w-3 h-3 bg-white border-2 border-blue-500" />
       
-      <div className="text-sm font-medium">{data.label}</div>
+      {isEditing ? (
+        <input
+          type="text"
+          value={label}
+          onChange={handleChange}
+          onBlur={handleBlur}
+          onKeyDown={handleKeyDown}
+          autoFocus
+          className="w-full text-sm font-medium text-blue-500 bg-white rounded px-1 py-0.5 border border-blue-300 focus:outline-none focus:ring-2 focus:ring-blue-300"
+          onClick={(e) => e.stopPropagation()}
+        />
+      ) : (
+        <div className="text-sm font-medium">{label}</div>
+      )}
     </div>
   );
 };
@@ -183,6 +227,7 @@ const WorkingMindMap = ({ topic = "Project Planning", initialNodes: propNodes, i
   const [connectionMode, setConnectionMode] = useState(false);
   const [selectedNodes, setSelectedNodes] = useState([]);
   const [isConnecting, setIsConnecting] = useState(false);
+  const [editingNodeId, setEditingNodeId] = useState(null);
 
   const onConnect = useCallback(
     (params) => {
@@ -201,8 +246,44 @@ const WorkingMindMap = ({ topic = "Project Planning", initialNodes: propNodes, i
     [setEdges]
   );
 
+  // Handle node label updates
+  const handleNodeLabelChange = useCallback((nodeId, newLabel) => {
+    setNodes((nds) =>
+      nds.map((node) =>
+        node.id === nodeId ? { ...node, data: { ...node.data, label: newLabel } } : node
+      )
+    );
+  }, [setNodes]);
+
+  // Handle double-click to edit node
+  const handleNodeDoubleClick = useCallback((event, node) => {
+    setEditingNodeId(node.id);
+  }, []);
+
+  // Delete selected nodes
+  const deleteSelectedNodes = useCallback(() => {
+    setNodes((nds) => {
+      const nodesToDelete = nds.filter((node) => node.selected);
+      const nodeIdsToDelete = nodesToDelete.map((node) => node.id);
+      return nds.filter((node) => !node.selected);
+    });
+    // Also remove edges connected to deleted nodes
+    setEdges((eds) =>
+      eds.filter((edge) => {
+        const nodeToDelete = nodes.find((n) => n.selected && (n.id === edge.source || n.id === edge.target));
+        return !nodeToDelete;
+      })
+    );
+  }, [setNodes, setEdges, nodes]);
+
   // Manual connection mode - click two nodes to connect them
   const handleNodeClick = useCallback((event, node) => {
+    // Handle double-click for editing
+    if (event.detail === 2) {
+      handleNodeDoubleClick(event, node);
+      return;
+    }
+
     if (connectionMode) {
       if (selectedNodes.length === 0) {
         setSelectedNodes([node.id]);
@@ -224,7 +305,7 @@ const WorkingMindMap = ({ topic = "Project Planning", initialNodes: propNodes, i
         setIsConnecting(false);
       }
     }
-  }, [connectionMode, selectedNodes, onConnect]);
+  }, [connectionMode, selectedNodes, onConnect, handleNodeDoubleClick]);
 
   const addNode = () => {
     const newNode = {
@@ -278,10 +359,10 @@ const WorkingMindMap = ({ topic = "Project Planning", initialNodes: propNodes, i
               <button
                 onClick={deleteSelectedEdges}
                 className="flex items-center gap-1 px-3 py-1 rounded border bg-orange-50 text-orange-600 border-orange-300 hover:bg-orange-100 transition-all"
-                title="Delete selected connections (select edges first)"
+                title="Delete selected connections/edges (click an edge to select it)"
               >
                 <Trash2 size={16} />
-                Delete Selected
+                Delete Connection
               </button>
               
               <button
@@ -296,25 +377,43 @@ const WorkingMindMap = ({ topic = "Project Planning", initialNodes: propNodes, i
           )}
         </div>
 
-        {/* Node Tools */}
+      {/* Node Tools */}
         <button
           onClick={addNode}
           className="flex items-center gap-1 px-3 py-1 bg-green-500 text-white rounded hover:bg-green-600 transition-colors"
+          title="Add a new node to the mind map"
         >
           <Plus size={16} />
           Add Node
         </button>
+
+        {nodes.some(n => n.selected) && (
+          <button
+            onClick={deleteSelectedNodes}
+            className="flex items-center gap-1 px-3 py-1 rounded border bg-red-50 text-red-600 border-red-300 hover:bg-red-100 transition-all"
+            title="Delete selected nodes (click a node to select it)"
+          >
+            <Trash2 size={16} />
+            Delete Node
+          </button>
+        )}
         
         {/* Status */}
-        <div className="text-sm text-gray-600 ml-auto">
-          Nodes: {nodes.length} | Connections: {edges.length}
+        <div className="text-sm text-gray-600 ml-auto space-y-1">
+          <div>
+            Nodes: {nodes.length} | Connections: {edges.length}
+          </div>
+          <div className="text-xs text-gray-500 space-y-1">
+            <div>💡 Double-click nodes to edit | Click to select | Drag to move</div>
+            <div>🔗 Select edges to delete them | Select nodes to delete them with edges</div>
+          </div>
           {connectionMode && isConnecting && (
-            <span className="ml-2 text-blue-600 font-medium">
+            <span className="block text-blue-600 font-medium">
               Click target node to connect
             </span>
           )}
           {connectionMode && !isConnecting && (
-            <span className="ml-2 text-blue-600 font-medium">
+            <span className="block text-blue-600 font-medium">
               Connection Mode: Click first node
             </span>
           )}
@@ -324,16 +423,25 @@ const WorkingMindMap = ({ topic = "Project Planning", initialNodes: propNodes, i
       {/* Mind Map */}
       <div className="h-[calc(100%-60px)]">
         <ReactFlow
-          nodes={nodes}
+          nodes={nodes.map((node) => ({
+            ...node,
+            data: {
+              ...node.data,
+              isEditing: editingNodeId === node.id,
+              onLabelChange: (newLabel) => handleNodeLabelChange(node.id, newLabel),
+              onEditEnd: () => setEditingNodeId(null),
+            },
+          }))}
           edges={edges}
           onNodesChange={onNodesChange}
           onEdgesChange={onEdgesChange}
           onConnect={onConnect}
           onNodeClick={handleNodeClick}
+          onNodeDoubleClick={handleNodeDoubleClick}
           nodeTypes={nodeTypes}
           fitView
           fitViewOptions={{ padding: 0.2 }}
-          nodesDraggable={!connectionMode}
+          nodesDraggable={!connectionMode && editingNodeId === null}
           nodesConnectable={true}
           elementsSelectable={true}
         >

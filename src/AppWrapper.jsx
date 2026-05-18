@@ -19,6 +19,7 @@ function AppWrapper() {
     user: null,
     currentPage: 'login', // 'login', 'signup', or 'app'
     currentProjectId: null,
+    currentProjectSnapshot: null,
   });
   const [isInitializing, setIsInitializing] = useState(true);
   const [refreshProjectsList, setRefreshProjectsList] = useState(0);
@@ -55,6 +56,7 @@ function AppWrapper() {
       user,
       currentPage: 'app',
       currentProjectId: null,
+      currentProjectSnapshot: null,
     });
   };
 
@@ -64,6 +66,7 @@ function AppWrapper() {
       user,
       currentPage: 'app',
       currentProjectId: null,
+      currentProjectSnapshot: null,
     });
   };
 
@@ -74,6 +77,7 @@ function AppWrapper() {
       user: null,
       currentPage: 'login',
       currentProjectId: null,
+      currentProjectSnapshot: null,
     });
   };
 
@@ -81,15 +85,17 @@ function AppWrapper() {
     setAuthState(prev => ({
       ...prev,
       currentProjectId: null,
+      currentProjectSnapshot: null,
     }));
     // Trigger refresh of projects list in ProjectHistory
     setRefreshProjectsList(prev => prev + 1);
   };
 
-  const handleProjectSelect = (projectId) => {
+  const handleProjectSelect = (project) => {
     setAuthState(prev => ({
       ...prev,
-      currentProjectId: projectId,
+      currentProjectId: project.id,
+      currentProjectSnapshot: project,
     }));
   };
 
@@ -163,8 +169,10 @@ function AppWrapper() {
         <div className="flex-1 overflow-hidden">
           <App
             currentProjectId={authState.currentProjectId}
+            selectedProjectSnapshot={authState.currentProjectSnapshot}
             userName={authState.user?.username}
             onProjectsRefresh={triggerProjectsRefresh}
+            onProjectUnavailable={handleNewProject}
           />
         </div>
       </div>

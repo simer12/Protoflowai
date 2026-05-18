@@ -1,7 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
-function Sidebar({ steps, currentStep, approved, generatedContent, isLoading, onDownloadWorkflow, onNavigateToStep, onShowMessage, onEnterPresentationMode }) {
+function Sidebar({ steps, currentStep, approved, generatedContent, isLoading, onDownloadWorkflow, onNavigateToStep, onShowMessage }) {
   const approvedCount = Object.values(approved).filter(Boolean).length;
   const totalSteps = steps.length - 1; 
   const progress = totalSteps > 0 ? (approvedCount / totalSteps) * 100 : 0;
@@ -130,19 +130,9 @@ function Sidebar({ steps, currentStep, approved, generatedContent, isLoading, on
           <div className="bg-gradient-to-r from-blue-400 to-blue-600 h-2.5 rounded-full" style={{ width: `${progress}%` }}></div>
         </div>
         {currentStep !== 'api_input' && (
-          <>
-            <button 
-              onClick={onEnterPresentationMode}
-              className="mt-4 w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white font-bold py-2 px-4 rounded-lg transition-colors flex items-center justify-center gap-2"
-              title="Enter presentation mode for stakeholder demos"
-            >
-              <i className="fas fa-presentation-screen"></i>
-              🎯 Presentation Mode
-            </button>
-            <button onClick={() => onDownloadWorkflow(false)} className="mt-2 w-full bg-gray-700 hover:bg-gray-800 text-white font-bold py-2 px-4 rounded-lg transition-colors">
-              📦 Download Full Workflow
-            </button>
-          </>
+          <button onClick={() => onDownloadWorkflow(false)} className="mt-4 w-full bg-gray-700 hover:bg-gray-800 text-white font-bold py-2 px-4 rounded-lg transition-colors">
+            📦 Download Full Workflow
+          </button>
         )}
       </div>
     </aside>
@@ -166,14 +156,12 @@ Sidebar.propTypes = {
   onDownloadWorkflow: PropTypes.func,
   onNavigateToStep: PropTypes.func.isRequired,
   onShowMessage: PropTypes.func,
-  onEnterPresentationMode: PropTypes.func,
 };
 
 Sidebar.defaultProps = {
   isLoading: false,
   onDownloadWorkflow: () => {},
   onShowMessage: () => {},
-  onEnterPresentationMode: () => {},
 };
 
 export default Sidebar;

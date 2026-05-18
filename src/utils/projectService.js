@@ -20,11 +20,11 @@ export const projectService = {
   },
 
   // Create new project
-  createProject: async (title, description) => {
+  createProject: async (title, description, apiKey = '') => {
     const response = await fetch(`${API_URL}/api/projects`, {
       method: 'POST',
       headers: authService.getAuthHeader(),
-      body: JSON.stringify({ title, description }),
+      body: JSON.stringify({ title, description, apiKey }),
     });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || 'Failed to create project');

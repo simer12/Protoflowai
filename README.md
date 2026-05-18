@@ -1,401 +1,647 @@
-# 🚀 ProtoFlow AI
+# ProtoFlow AI
 
-<div align="center">
+ProtoFlow AI is an AI-assisted SDLC workflow application that helps a user move from a plain project idea to structured requirements, user stories, system design, infrastructure planning, generated code, reviews, deployment guidance, documentation, and monitoring. It is built as a React + Vite application with a Node/Express backend and a MySQL persistence layer for project history and step-by-step content storage.
 
-![ProtoFlow AI Logo](https://img.shields.io/badge/ProtoFlow%20AI-Powered%20SDLC-blue?style=for-the-badge&logo=react)
+This README is intentionally detailed so it can serve as a foundation for a college project report. It documents the problem the project solves, the full workflow, the application architecture, the major modules, the data flow, the deployment model, and the current limitations and future scope.
 
-**An AI-Powered Software Development Life Cycle Assistant**
+## Table of Contents
 
-[![React](https://img.shields.io/badge/React-19.1.1-61DAFB?style=flat&logo=react)](https://reactjs.org/)
-[![Vite](https://img.shields.io/badge/Vite-7.1.2-646CFF?style=flat&logo=vite)](https://vitejs.dev/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-3.3.6-38B2AC?style=flat&logo=tailwind-css)](https://tailwindcss.com/)
-[![Live Demo](https://img.shields.io/badge/🌐_Live_Demo-Try_Now-00D4FF?style=flat&logo=firefox)](https://sdlc302.web.app)
-[![License](https://img.shields.io/badge/License-MIT-green.svg?style=flat)](LICENSE)
+1. Overview
+2. Abstract
+3. Problem Statement
+4. Objectives
+5. Scope of the Project
+6. Key Features
+7. SDLC Workflow
+8. System Architecture
+9. Frontend Architecture
+10. Backend Architecture
+11. Data Flow and State Management
+12. AI Integration
+13. Visualization and Design Tools
+14. Wireframe Designer
+15. Presentation Mode
+16. Persistence and Project Storage
+17. Database Design
+18. Technology Stack
+19. Repository Structure
+20. Installation and Local Setup
+21. Environment Variables
+22. Available Scripts
+23. Deployment on Render
+24. Testing and Validation
+25. Security and Quality Notes
+26. Limitations
+27. Future Enhancements
+28. Suggested College Report Expansion
+29. License
 
----
+## Overview
 
-## 🚀 **[🌐 LIVE DEMO - Try ProtoFlow AI Now!](https://sdlc302.web.app)**
+ProtoFlow AI is designed to reduce the time needed to transform a software idea into an organized development plan and a working prototype. Instead of writing separate requirement documents, design documents, infrastructure notes, code drafts, and test plans manually, the user enters a project description and the application guides them through a structured workflow.
 
-**Experience the full power of AI-driven SDLC automation:**
-- 🎯 **No Installation Required** - Run directly in your browser
-- 🤖 **AI-Powered Code Generation** - See intelligent automation in action
-- ⚡ **Complete 7-Step Workflow** - From user stories to deployment
-- 💻 **Live Code Preview** - Real-time HTML generation and preview
+The application combines:
 
-**👆 [Click here to access the live application](https://sdlc302.web.app)**
+- AI-generated content for each SDLC phase
+- Interactive visualizations for architecture, mind maps, and wireframes
+- A code generation step with live preview
+- Session persistence so work is not lost during refreshes
+- Project history storage through a backend and database
+- Presentation mode for review and demonstration
 
----
+The project is especially useful for academic demonstrations because it shows the full journey of software development in one place.
 
-</div>
+## Abstract
 
-## 📖 Overview
+Software projects often fail early because project ideas are not converted into clear requirements, design decisions, and implementation plans. ProtoFlow AI addresses this problem by creating a guided, AI-supported SDLC experience. The system asks the user for a project description, then builds the project through eleven distinct stages, each stage producing structured output that supports the next one.
 
-ProtoFlow AI is a cutting-edge web application that revolutionizes software development by automating the entire Software Development Life Cycle (SDLC) process. Built with React and powered by AI, it guides developers through 7 essential steps from project conception to deployment.
+The application is not only a documentation tool. It is a practical development assistant that can generate requirements, user stories, system design, infrastructure plans, prototype code, review notes, deployment plans, documentation, and monitoring guidance. It also includes a wireframe designer and presentation mode so the same project can be shown visually during reviews or classroom demonstrations.
 
-### 🎯 Key Benefits
+## Problem Statement
 
-- **🤖 AI-Powered Automation**: Leverage advanced AI to generate comprehensive project documentation, code, and plans
-- **📊 Complete SDLC Coverage**: From user stories to deployment - everything you need in one place
-- **⚡ Rapid Prototyping**: Generate working HTML prototypes with full functionality
-- **🔄 Iterative Improvement**: Built-in feedback system for continuous refinement
-- **💾 Session Persistence**: Never lose your work with automatic session management
+Many student and beginner software projects start with a vague idea such as "build an e-commerce site" or "create a task manager." The idea usually lacks clear requirements, architectural decisions, implementation planning, and review structure. As a result, the development process becomes fragmented and repetitive.
 
-## ✨ Features
+ProtoFlow AI solves this by:
 
-### 🎛️ Core Functionality
-- **Complete 7-Step SDLC Workflow** with intelligent navigation
-- **AI-Generated Content** for all development phases
-- **Interactive Code Preview** with live HTML rendering
-- **Smart Session Management** with automatic persistence
-- **Comprehensive Download Options** (Markdown, HTML, JSON packages)
-- **Real-time Feedback System** for content refinement
+- Turning a project idea into structured SDLC artifacts
+- Making each phase aware of the previous phase
+- Generating an implementation-ready HTML prototype
+- Providing visual design tools to support non-textual planning
+- Retaining content so the user can revisit and refine it later
 
-### 🎨 User Experience
-- **Intuitive Sidebar Navigation** with visual progress indicators
-- **Responsive Design** optimized for all devices
-- **Beautiful Animations** and smooth transitions
-- **Toast Notifications** for user guidance
-- **Access Control** preventing workflow skipping
-- **Dark/Light Theme Support** (customizable)
+## Objectives
 
-### 🔧 Technical Features
-- **Monaco Editor Integration** for advanced code editing
-- **Mermaid Diagrams** for visual documentation
-- **D3.js Visualizations** for data representation
-- **React Flow** for interactive diagrams
-- **Markdown Rendering** with syntax highlighting
+The main objectives of this project are:
 
-## 🚀 Quick Start
+- To assist users in moving from an idea to a structured SDLC plan
+- To reduce manual effort in writing requirements and design documents
+- To generate prototype code that can be viewed immediately in the browser
+- To support visual thinking through diagrams and wireframes
+- To preserve progress across refreshes and sessions
+- To provide a complete academic demonstration of modern AI-assisted software development
 
-### 🌐 **Option 1: Try the Live Demo (Recommended)**
+## Scope of the Project
 
-**🎯 No installation needed! Experience ProtoFlow AI instantly:**
+The current scope of the application includes:
 
-**👉 [Launch ProtoFlow AI Live Demo](https://sdlc302.web.app)**
+- Project setup and prompt capture
+- AI-generated requirements discovery
+- AI-generated user stories
+- System design documentation
+- Infrastructure and DevOps planning
+- Code generation with live preview
+- Security review
+- Code review
+- Deployment strategy
+- Documentation generation
+- Monitoring and observability planning
+- Diagram showcase with architecture and mind map tools
+- A wireframe designer for UI planning
+- Presentation mode for review and demo
+- Database-backed project persistence
 
-- ✅ **Instant Access** - No setup or downloads required
-- 🚀 **Full Featured** - Complete SDLC automation experience
-- 🤖 **AI-Powered** - Real-time code generation and analysis
-- 💾 **Session Persistence** - Your work is automatically saved
+The application is not a full production IDE or a full code repository generator. It is a guided SDLC assistant and prototype builder.
 
----
+## Key Features
 
-### 🛠️ **Option 2: Local Development Setup**
+### 1. AI-Assisted SDLC Workflow
+
+The application uses a step-by-step workflow so each stage of the software lifecycle can be created in a consistent order.
+
+### 2. Code Generation with Live Preview
+
+The code generation step creates browser-ready HTML and lets the user preview the output in real time.
+
+### 3. Interactive Visual Tools
+
+The app includes architecture diagrams, mind map support, and a wireframe designer.
+
+### 4. Persistence and Recovery
+
+Project content is stored in session storage and can also be saved to a backend database.
+
+### 5. Presentation Mode
+
+The app includes a presentation layer that helps explain the project visually and structurally.
+
+### 6. Review and Feedback
+
+Users can approve or revise generated content and regenerate steps with feedback.
+
+### 7. Responsive UI
+
+The interface is built with Tailwind CSS and is designed to work across desktop and smaller screens.
+
+## SDLC Workflow
+
+The workflow is defined in `src/utils/constants.js` and currently contains eleven steps:
+
+1. Project Setup
+2. Requirements Discovery
+3. User Stories
+4. System Design
+5. Infrastructure
+6. Code Generation
+7. Security Review
+8. Code Review
+9. Deployment Strategy
+10. Documentation
+11. Monitoring Setup
+
+Each step may use AI-generated content or derived context from earlier steps. The application intentionally builds on prior outputs so the later stages are more specific and more useful.
+
+### Workflow Behavior
+
+- The project prompt is captured in the setup step.
+- Requirements are generated from the prompt.
+- User stories are generated from requirements.
+- Design documents use the prompt, requirements, and stories.
+- Infrastructure plans use the design context.
+- Code generation uses the design and user story context.
+- Security and code review steps analyze the generated code.
+- Deployment, documentation, and monitoring are derived from the full project context.
+
+## System Architecture
+
+ProtoFlow AI uses a practical full-stack architecture:
+
+- React frontend for the main experience
+- Vite for fast local development and production builds
+- Tailwind CSS for styling
+- Groq AI API for content generation
+- Express backend for authentication and project storage
+- MySQL database for project and step persistence
+- Session storage for lightweight browser-side recovery
+
+### High-Level Architecture Flow
+
+```text
+User idea
+  -> Project setup
+  -> Requirements generation
+  -> User stories
+  -> System design
+  -> Infrastructure plan
+  -> Code generation
+  -> Security review
+  -> Code review
+  -> Deployment notes
+  -> Documentation
+  -> Monitoring
+```
+
+The application is state-driven. Each generated artifact becomes context for the next phase.
+
+## Frontend Architecture
+
+The frontend is written in React and organized around reusable components. `src/App.jsx` is the central orchestrator. It manages:
+
+- The current workflow step
+- The project prompt
+- The API key state
+- Approved steps
+- Feedback state
+- Generated content for each step
+- Diagram showcase visibility
+- Chatbot visibility
+- Sidebar collapse state
+
+### Main Frontend Areas
+
+- `Sidebar` for workflow navigation and progress
+- `ApiInput` for initial setup
+- `SdlcStep` and `EnhancedSdlcStep` for step rendering
+- `CodeGenerationStep` for code editing and live preview
+- `DiagramShowcase` for interactive diagrams and wireframes
+- `ChatbotAssistant` for contextual questions and help
+- `PresentationMode` and related presentation components for guided storytelling
+- `Completion` for final summary and closeout
+
+## Backend Architecture
+
+The backend is implemented in `server.js` using Express and MySQL. It supports authentication and project storage.
+
+### Main Backend Responsibilities
+
+- User signup and login
+- JWT-based authorization
+- Project creation and listing
+- Step-by-step content storage
+- Approved state tracking
+- Retrieval of existing projects and their generated content
+
+### Backend Data Model Summary
+
+The server initializes or uses a MySQL database with these main entities:
+
+- `users` - account information
+- `projects` - project-level metadata and the current step
+- `project_steps` - generated content for each workflow step
+
+This design allows the application to resume a project later and preserve the content created during the workflow.
+
+## Data Flow and State Management
+
+The application uses both browser-side and server-side persistence.
+
+### Browser-Side State
+
+`src/utils/sessionStorage.js` stores:
+
+- Generated content
+- Approved states
+- Feedback states
+- Project prompt
+- API key
+- Current step
+
+This ensures that reloading the page does not erase the user’s progress.
+
+### Server-Side State
+
+The backend stores the same project information in MySQL so a project can be resumed across sessions when a project history feature is used.
+
+### Content Generation Flow
+
+1. The user enters a project description.
+2. The app sends a prompt to the AI generation layer.
+3. The returned content is stored in React state and session storage.
+4. The next step reads the stored content as context.
+5. The generated output becomes part of the project history.
+
+## AI Integration
+
+The application currently uses Groq for AI text generation. The model configured in `src/utils/api.js` is `llama-3.3-70b-versatile`.
+
+### Generation Functions
+
+- `generateWithGroq()` for structured SDLC generation
+- `generateWithGemini()` kept as a backward-compatible alias
+- `generateChatResponse()` for the assistant chatbot
+
+### Prompt Strategy
+
+The project uses prompt templates in `src/utils/constants.js` and enriches them with context from previous phases. This makes the output more relevant than a single isolated prompt.
+
+### Why Context Matters
+
+If the requirements mention authentication, the design step can reflect authentication. If the code generation step knows the design and user stories, the generated output becomes more aligned with the intended product.
+
+## Visualization and Design Tools
+
+ProtoFlow AI is not only text-based. It also includes visual tools to help users think through system structure.
+
+### Architecture Diagram
+
+The architecture visualization is context-aware and can adjust to project content. It detects technologies and adapts the component layout accordingly.
+
+### Mind Map
+
+The mind map tool helps users think about project scope, features, and dependencies in a more exploratory way.
+
+### Diagram Showcase
+
+`DiagramShowcase` acts as a wrapper that lets the user switch between diagram demos. The project currently includes:
+
+- Wireframe designer
+- Architecture diagram
+- Mind map
+
+## Wireframe Designer
+
+The wireframe designer is one of the most important visual modules in the app. It supports UI planning for different device sizes.
+
+### What It Does
+
+- Lets the user create box, circle, text, image, and navigation elements
+- Supports selection and dragging
+- Supports duplication and deletion
+- Allows basic text editing
+- Offers mobile, tablet, and desktop presets
+- Can load generated screens from project context
+- Can export the current design as JSON
+
+### Why It Matters
+
+The wireframe designer helps bridge the gap between requirements and implementation. It gives the user a visual structure before code is generated.
+
+### Current Relationship to Code Generation
+
+The wireframe data is currently used as a planning artifact and can seed generated screens in the UI. It is not yet the direct input for the code generation step, but it is designed to support that future integration.
+
+## Presentation Mode
+
+Presentation mode is built for showcasing the project in a clean, guided sequence. It turns generated SDLC content into a structured presentation.
+
+### Presentation Mode Goals
+
+- Summarize the project clearly
+- Show the workflow in a demo-friendly format
+- Present live content instead of static slides
+- Make the project easier to explain to teachers, reviewers, and classmates
+
+### Presentation Support Components
+
+- `PresentationMode`
+- `PresentationStep`
+- `PresentationControls`
+- `InteractiveDemo`
+
+## Persistence and Project Storage
+
+The app uses two layers of persistence.
+
+### 1. Session Storage
+
+Session storage keeps the UI state alive when the browser refreshes.
+
+### 2. Database Storage
+
+The backend stores project history, user accounts, and step content so data can be revisited later.
+
+### Benefits
+
+- Prevents accidental data loss
+- Allows project resumption
+- Supports project history
+- Helps with class presentations and iterative refinement
+
+## Database Design
+
+The database design is intentionally simple and practical.
+
+### Users Table
+
+Stores user authentication information such as email, password hash, and username.
+
+### Projects Table
+
+Stores the project title, description, API key placeholder, generated code, and current step.
+
+### Project Steps Table
+
+Stores the generated content for each workflow step, approval state, and feedback.
+
+### Why This Design Works
+
+This structure makes it easy to keep track of what was generated for each phase and which phases were approved.
+
+## Technology Stack
+
+### Frontend
+
+- React 19.1.1
+- Vite 7.1.2
+- Tailwind CSS 3.3.6
+- Monaco Editor
+- Lucide React
+- Marked
+- Mermaid
+- D3.js
+- React Flow / XYFlow ecosystem
+
+### Backend
+
+- Node.js
+- Express
+- MySQL2
+- JWT
+- bcryptjs
+- CORS
+- dotenv
+
+### AI and Content Generation
+
+- Groq chat completions API
+- `llama-3.3-70b-versatile` model
+
+## Repository Structure
+
+```text
+protoflow-ai/
+├── public/
+├── src/
+│   ├── components/
+│   ├── utils/
+│   ├── App.jsx
+│   ├── App.css
+│   ├── index.css
+│   └── main.jsx
+├── server.js
+├── package.json
+├── vite.config.js
+├── tailwind.config.js
+├── postcss.config.js
+├── eslint.config.js
+└── README.md
+```
+
+### Important Component Groups
+
+- `components/views` for specialized visual views
+- `components/visualizations` for the canvas-based tools
+- `utils` for AI, persistence, and prompt builders
+
+## Installation and Local Setup
 
 ### Prerequisites
 
-- **Node.js** (v18.0.0 or higher)
-- **npm** or **yarn** package manager
-- **Google AI API Key** ([Get one here](https://makersuite.google.com/app/apikey))
+- Node.js 18 or higher
+- npm
+- A valid Groq API key for AI generation
+- MySQL if you want to use the backend project storage
 
-### Installation
+### Steps
 
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/yourusername/protoflow-ai.git
-   cd protoflow-ai
-   ```
+1. Install dependencies:
 
-2. **Install dependencies**
-   ```bash
-   npm install
-   ```
-
-3. **Start development server**
-   ```bash
-   npm run dev
-   ```
-
-4. **Open your browser**
-   ```
-   http://localhost:5173
-   ```
-
-### 🔑 Setup
-
-1. **Enter your Google AI API Key** in the initial setup screen
-2. **Describe your project** in detail for better AI generation
-3. **Follow the guided workflow** through all 11 steps
-4. **Review and approve** each generated section
-5. **Download your complete project package**
-
-## 📋 SDLC Workflow Steps
-
-| Step | Phase | Description | Output |
-|------|-------|-------------|---------|
-| 🔑 | **Getting Started** | API setup and project description | Configuration |
-|  | **User Stories** | Detailed user stories with acceptance criteria | User Requirements |
-| 📐 | **Design Docs** | Functional and technical design specifications | Architecture |
-| 💻 | **Code Generation** | Complete HTML application with live preview | Working Prototype |
-| 🔍 | **Code Review** | AI-powered code analysis and improvements | Quality Report |
-| 🧪 | **Test Cases** | Comprehensive testing scenarios | Test Suite |
-| 🚀 | **Deployment** | Production deployment strategy | Deploy Guide |
-
-## 🛠️ Technology Stack
-
-### Frontend
-- **React 19.1.1** - Modern UI library with latest features
-- **Vite 7.1.2** - Lightning-fast build tool and dev server
-- **Tailwind CSS 3.3.6** - Utility-first CSS framework
-
-### UI Components & Libraries
-- **Monaco Editor** - Advanced code editor (VS Code engine)
-- **React Flow** - Interactive node-based UI
-- **Mermaid** - Diagram and flowchart generation
-- **D3.js** - Data visualization and charts
-- **Lucide React** - Beautiful icon library
-- **Marked.js** - Markdown parsing and rendering
-
-### Development Tools
-- **ESLint** - Code linting and quality
-- **PostCSS** - CSS processing and optimization
-- **Autoprefixer** - Automatic vendor prefixing
-
-### AI Integration
-- **Google Gemini 2.5 Flash Preview** - Advanced AI content generation
-- **Custom API Layer** - Optimized prompt engineering
-
-## 📁 Project Structure
-
-```
-protoflow-ai/
-├── 📁 public/
-│   ├── 🖼️ vite.svg
-│   └── 📄 index.html
-├── 📁 src/
-│   ├── 📁 components/           # React Components
-│   │   ├── 🎯 ApiInput.jsx      # Initial setup & API key input
-│   │   ├── 🎈 Balloons.jsx      # Success animations
-│   │   ├── 💻 CodeGenerationStep.jsx  # Code generation with preview
-│   │   ├── ✅ Completion.jsx    # Workflow completion
-│   │   ├── 🎛️ Controls.jsx      # Action buttons & feedback
-│   │   ├── ⏳ Loader.jsx        # Loading states
-│   │   ├── 📋 SdlcStep.jsx      # Generic workflow step
-│   │   ├── 🎨 EnhancedSdlcStep.jsx # Enhanced step with features
-│   │   ├── 🗂️ Sidebar.jsx       # Navigation sidebar
-│   │   ├── 💬 Toast.jsx         # Notification system
-│   │   ├── 🤖 ChatbotAssistant.jsx # AI chat interface
-│   │   ├── 🎭 PresentationMode.jsx # Presentation view
-│   │   └── 📊 DiagramShowcase.jsx  # Visual diagrams
-│   ├── 📁 contexts/             # React Contexts
-│   ├── 📁 utils/               # Utility Functions
-│   │   ├── 🔌 api.js           # API integration & file operations
-│   │   ├── 🎯 constants.js     # Workflow steps & prompts
-│   │   ├── 💾 sessionStorage.js # Session management
-│   │   └── 🧠 sdlcKnowledge.js # SDLC best practices
-│   ├── 🎨 App.css              # Custom styles & animations
-│   ├── ⚛️ App.jsx              # Main application component
-│   ├── 🎨 index.css            # Global styles & Tailwind
-│   └── 🚀 main.jsx             # Application entry point
-├── 📄 package.json             # Dependencies & scripts
-├── ⚙️ vite.config.js           # Vite configuration
-├── 🎨 tailwind.config.js       # Tailwind configuration
-├── 📝 eslint.config.js         # ESLint configuration
-└── 📖 README.md               # Project documentation
+```bash
+npm install
 ```
 
-## 🎨 Screenshots
+2. Start the frontend development server:
 
-### Main Dashboard
-![Dashboard](screenshots/dashboard.png)
+```bash
+npm run dev
+```
 
-### Code Generation with Live Preview
-![Code Generation](screenshots/code-generation.png)
+3. If you want backend storage and authentication, start the server as well:
 
-## 🚀 Available Scripts
+```bash
+npm run server
+```
 
-| Command | Description |
-|---------|-------------|
-| `npm run dev` | Start development server with hot reload |
-| `npm run build` | Build for production |
-| `npm run preview` | Preview production build locally |
-| `npm run lint` | Run ESLint for code quality |
+4. Open the app in the browser using the URL shown by Vite.
 
-## 🔧 Configuration
+### Combined Development Mode
 
-### Environment Variables
-Create a `.env` file in the root directory:
+If you want both frontend and backend at the same time, use:
+
+```bash
+npm run dev:all
+```
+
+## Environment Variables
+
+Create a `.env` file for backend configuration.
 
 ```env
-VITE_DEFAULT_API_ENDPOINT=your_api_endpoint
-VITE_APP_VERSION=1.0.0
-VITE_ENABLE_ANALYTICS=false
+PORT=3002
+JWT_SECRET=change-this-before-production
+DB_HOST=localhost
+DB_USER=root
+DB_PASSWORD=
+DB_NAME=protoflow_ai
 ```
 
-### Customization Options
+For any frontend-specific runtime configuration, use Vite environment variables if needed.
 
-#### 🎨 Theming
-Modify `tailwind.config.js` to customize colors, fonts, and spacing:
+## Available Scripts
 
-```javascript
-module.exports = {
-  theme: {
-    extend: {
-      colors: {
-        primary: '#your-color',
-        secondary: '#your-color'
-      }
-    }
-  }
-}
-```
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start the Vite frontend dev server |
+| `npm run server` | Start the Express backend |
+| `npm run dev:all` | Start frontend and backend together |
+| `npm run build` | Build the frontend for production |
+| `npm run preview` | Preview the production build locally |
+| `npm run lint` | Run ESLint |
 
-#### 🔧 API Configuration
-Update `src/utils/api.js` to modify API endpoints and parameters.
+## Deployment on Render
 
-## 📊 Performance & Features
+Render can host the project in two common ways, depending on whether you want only the React frontend or the full stack.
 
-### ⚡ Performance Metrics
-- **First Contentful Paint**: < 1.5s
-- **Lighthouse Score**: 95+
-- **Bundle Size**: < 500KB (gzipped)
-- **Hot Reload**: < 200ms
+### Option 1: Static Site for the Frontend
 
-### 🔒 Security Features
-- **API Key Encryption** in session storage
-- **Input Sanitization** for all user inputs
-- **CSRF Protection** for API calls
-- **Content Security Policy** headers
+Use this if you only want to host the Vite-built React app.
 
-### ♿ Accessibility
-- **WCAG 2.1 AA Compliant**
-- **Keyboard Navigation** support
-- **Screen Reader** optimized
-- **High Contrast** mode support
+Suggested settings:
 
-## 🤝 Contributing
+- Build command: `npm install && npm run build`
+- Publish directory: `dist`
 
-We welcome contributions! Please follow these steps:
+### Option 2: Web Service for the Backend
 
-1. **Fork the repository**
-2. **Create a feature branch**: `git checkout -b feature/amazing-feature`
-3. **Commit your changes**: `git commit -m 'Add amazing feature'`
-4. **Push to the branch**: `git push origin feature/amazing-feature`
-5. **Open a Pull Request**
+Use this if you want to host the Express backend as well.
 
-### 📋 Development Guidelines
+Suggested settings:
 
-- Follow the existing code style and conventions
-- Write meaningful commit messages
-- Add tests for new features
-- Update documentation as needed
-- Ensure all tests pass before submitting
+- Build command: `npm install`
+- Start command: `node server.js`
 
-## 🐛 Issues & Support
+### Recommended Deployment Notes
 
-- **Bug Reports**: [GitHub Issues](https://github.com/yourusername/protoflow-ai/issues)
-- **Feature Requests**: [GitHub Discussions](https://github.com/yourusername/protoflow-ai/discussions)
-- **Documentation**: [Wiki](https://github.com/yourusername/protoflow-ai/wiki)
+- Add environment variables in the Render dashboard
+- Use a managed MySQL database or a compatible external MySQL service
+- Make sure the frontend points to the correct backend URL
+- Verify the build locally before deploying
 
-## 📈 Future Development
+### Production Checklist
 
-### 🎯 Upcoming Features
-- [ ] **Multi-language Support** (Python, Java, Node.js code generation)
-- [ ] **Team Collaboration** features
-- [ ] **Version Control Integration** (Git)
-- [ ] **Cloud Deployment** automation
-- [ ] **AI Model Selection** (GPT-4, Claude, etc.)
-- [ ] **Custom Template** creation
-- [ ] **API Rate Limiting** and usage analytics
-- [ ] **Offline Mode** support
+- Run `npm run build` successfully
+- Confirm the backend starts without missing environment variables
+- Test authentication routes
+- Verify that generated project content persists
+- Validate the wireframe and code generation experience in the deployed environment
 
-### 🚀 Future Enhancements
-- **Mobile App** (React Native)
-- **VS Code Extension**
-- **Enterprise Features** (SSO, audit logs)
-- **Advanced Analytics** dashboard
+## Testing and Validation
 
-## 📄 License
+The project currently supports manual validation through:
 
-This project is licensed under the **MIT License** - see the [LICENSE](LICENSE) file for details.
+- Browser interaction
+- Live preview in the code generation step
+- Build verification with `npm run build`
+- Local runtime testing of workflow navigation
 
-## 🙏 Acknowledgments
+### What Should Be Checked
 
-- **Google AI** for the Gemini API
-- **Vercel** for hosting and deployment
-- **React Team** for the amazing framework
-- **Tailwind CSS** for the utility-first CSS framework
-- **All Contributors** who made this project possible
+- Navigation between workflow steps
+- Session recovery after refresh
+- Generation of requirements and stories
+- Code generation and live preview
+- Diagram and wireframe rendering
+- Project persistence to the backend when enabled
 
-## 📞 Contact
+## Security and Quality Notes
 
-- **Developer**: Your Name
-- **Email**: your.email@example.com
-- **LinkedIn**: [Your LinkedIn](https://linkedin.com/in/yourprofile)
-- **GitHub**: [Your GitHub](https://github.com/yourusername)
+### Security Considerations
 
----
+- API keys should not be exposed in production logs
+- JWT secrets should be changed before deployment
+- Passwords are hashed using bcryptjs
+- Database access should be restricted to trusted services
 
-<div align="center">
+### Quality Considerations
 
-**Made with ❤️ by the ProtoFlow AI Team**
+- Generated content is user-guided and should still be reviewed
+- The code generation step produces prototype HTML, not a complete enterprise codebase
+- The wireframe editor is functional but intentionally lightweight
 
-⭐ **Star this repository if you found it helpful!** ⭐
+## Limitations
 
-</div>
-└── main.jsx            # React app entry point
-```
+The current version has some practical limitations:
 
-## API Integration
+- Wireframes are not yet directly converted into generated application code
+- AI-generated content still requires human review and correction
+- The application is optimized for structured demonstrations and project planning, not for large-scale software delivery by itself
+- The backend relies on a MySQL environment if project history features are used
 
-This application integrates with Google's Gemini AI API. Each workflow step uses specialized prompts to generate relevant content:
+## Future Enhancements
 
-- **User Stories**: Structured stories with Given-When-Then acceptance criteria
-- **Design Documents**: Functional and technical specifications
-- **Code Generation**: Complete HTML applications with embedded CSS/JS
-- **Code Reviews**: Professional code quality and security analysis
-- **Testing**: Comprehensive test plans and cases
-- **Deployment**: Production-ready deployment strategies
+The project can be extended in several useful ways:
 
-## Features
+- Direct wireframe-to-code generation
+- More advanced drag, resize, and alignment tools in the wireframe designer
+- Export to PDF or DOCX for formal reports
+- Additional code-generation targets such as React, Vue, or Next.js
+- More detailed architecture templates
+- Improved multi-user collaboration
+- Cloud file storage for generated artifacts
+- Version history and comparison between revisions
+- AI model selection support
+- Better presentation export for teachers and reviewers
 
-### Download Options
-- Individual step results (Markdown or HTML)
-- Complete workflow package (JSON format)
-- Final workflow with all approved content
+## Suggested College Report Expansion
 
-### Feedback System
-- Request changes for any generated content
-- AI incorporates feedback into regenerated content
-- Maintain workflow progress while improving specific steps
+If you need to turn this project into a long college report, use the following chapter structure as a base:
 
-### Progress Tracking
-- Visual progress indicator in sidebar
-- Step-by-step navigation with approval system
-- Clear indication of completed vs pending steps
+1. Introduction
+2. Problem Statement
+3. Objectives
+4. Scope
+5. Literature Review
+6. System Requirements
+7. System Analysis
+8. System Design
+9. Database Design
+10. UI Design
+11. SDLC Workflow Explanation
+12. AI Integration Details
+13. Module Descriptions
+14. Implementation Details
+15. Testing Strategy
+16. Deployment Plan
+17. Security Analysis
+18. Results and Discussion
+19. Limitations
+20. Future Scope
+21. Conclusion
 
-### Smart Navigation
-- **Clickable Steps**: Navigate directly to any step in the sidebar
-- **Access Control**: Only steps with generated content are accessible
-- **Visual Indicators**: 
-  - ✅ Approved steps
-  - 🔒 Locked/inaccessible steps
-  - 🔵 Steps with generated content
-- **Content Persistence**: All generated content is preserved during navigation
-- **Toast Notifications**: Helpful messages for navigation feedback
+You can also expand the report with:
 
-### Session Management
-- **Automatic Persistence**: All data automatically saved to browser session storage
-- **Page Refresh Safe**: Work is preserved even after browser refresh or accidental close
-- **State Recovery**: Returns to exact step and state when reopening the application
-- **Smart Generation**: Never regenerates existing content unless feedback is provided
-- **Performance Optimized**: Eliminates unnecessary API calls for existing content
+- Screenshots of each workflow step
+- Sample AI-generated outputs
+- Architecture and wireframe diagrams
+- Database schema diagrams
+- Test cases and execution results
+- Deployment screenshots
 
-## Contributing
+## Conclusion
 
-Feel free to submit issues, fork the repository, and create pull requests for any improvements.
+ProtoFlow AI demonstrates how artificial intelligence can support the software development lifecycle from planning to deployment. It combines structured text generation, visual design tools, session persistence, and a simple backend for project history. For a college project, it is especially strong because it shows both practical implementation and a clear software engineering process.
+
+The project is a good example of how modern frontend frameworks, AI APIs, and persistence layers can work together to produce a useful developer assistant.
 
 ## License
 
-This project is open source and available under the [MIT License](LICENSE).+ Vite
-
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
-
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+This project is intended for educational and demonstration purposes. Use the repository license file for the formal license terms.

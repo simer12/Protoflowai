@@ -1,47 +1,12 @@
 import { aiConfig, SYSTEM_PROMPTS } from './aiConfig';
-import { STEP_API_CONFIG } from './apiConfig';
 
 const GROQ_MODEL = 'llama-3.3-70b-versatile';
 
-/**
- * Get token limit and temperature for a specific step
- * @param {string} stepLabel - The SDLC step label
- * @returns {Object} {maxTokens, temperature} for the step
- */
-function getStepConfig(stepLabel) {
-  // Map step labels to step IDs for config lookup
-  const stepMap = {
-    'Code Generation': 'code_generation',
-    'Security Review': 'security_review',
-    'Code Review': 'code_review',
-  };
-  
-  const stepId = stepMap[stepLabel];
-  const config = stepId ? STEP_API_CONFIG[stepId] : null;
-  
-  return {
-    maxTokens: config?.maxTokens || 4096,
-    temperature: config?.temperature ?? 0.7,
-  };
-}
-
-/**
- * Generate content using the Groq API
- * @async
- * @param {string} prompt - The input prompt for content generation
- * @param {string} stepLabel - The SDLC step label (used for context and cleanup)
- * @param {string} apiKey - Groq API key for authentication
- * @returns {Promise<string>} Generated content from the AI model
- * @throws {Error} If the API call fails or returns an error
- * @deprecated Use apiSecure.js for secure API calls instead. This exposes API keys.
- */
 export async function generateWithGroq(prompt, stepLabel, apiKey) {
   const systemPrompt = SYSTEM_PROMPTS.sdlc;
   const fullPrompt = `${systemPrompt}\n\nProject Context:\n${prompt}\n\nRequest:\n${prompt}`;
 
   try {
-    const stepConfig = getStepConfig(stepLabel);
-    
     const payload = {
       model: GROQ_MODEL,
       messages: [
@@ -54,8 +19,8 @@ export async function generateWithGroq(prompt, stepLabel, apiKey) {
           content: fullPrompt
         }
       ],
-      temperature: stepConfig.temperature,
-      max_tokens: stepConfig.maxTokens
+      temperature: 0.7,
+      max_tokens: 2048
     };
 
     const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
@@ -90,33 +55,11 @@ export async function generateWithGroq(prompt, stepLabel, apiKey) {
   }
 }
 
-/**
- * @deprecated Use apiSecure.js for secure API calls instead. This exposes API keys.
- * Backward compatibility wrapper for generateWithGroq
- * @async
- * @param {string} prompt - The input prompt
- * @param {string} stepLabel - The SDLC step label
- * @param {string} apiKey - Groq API key
- * @returns {Promise<string>} Generated content
- */
+// Keep the original function name for backward compatibility
 export async function generateWithGemini(prompt, stepLabel, apiKey) {
   return generateWithGroq(prompt, stepLabel, apiKey);
 }
 
-/**
- * Generate a chat response based on project context
- * @async
- * @param {string} userMessage - The user's input message
- * @param {string} apiKey - Groq API key for authentication
- * @param {Object} [projectContext={}] - Optional project context
- * @param {string} projectContext.projectPrompt - Description of the project
- * @param {string} projectContext.currentStep - Current SDLC step
- * @param {Object} projectContext.generatedContent - Previously generated content
- * @param {Array} projectContext.workflowSteps - Available workflow steps
- * @returns {Promise<string>} Chat response from the AI model
- * @throws {Error} If the API call fails
- * @deprecated Use apiSecure.js for secure API calls instead
- */
 export async function generateChatResponse(userMessage, apiKey, projectContext = {}) {
   const { projectPrompt, currentStep, generatedContent, workflowSteps } = projectContext;
   
@@ -190,30 +133,12 @@ export async function generateChatResponse(userMessage, apiKey, projectContext =
   }
 }
 
-/**
- * Generate a download filename with timestamp
- * @param {string} prefix - Filename prefix (e.g., 'sdlc_workflow')
- * @param {string} projectPrompt - Project description to extract name from
- * @returns {string} Generated filename (without extension)
- * @example
- * const filename = getDownloadFilename('export', 'My awesome project');
- * // Returns: 'export_My_awesome__YYYY-MM-DDTHH-mm-ss-SSS'
- */
 export function getDownloadFilename(prefix, projectPrompt) {
   const projectName = (projectPrompt ? projectPrompt.substring(0, 20).replace(/\s/g, '_') : 'project');
   const dateStr = new Date().toISOString().replace(/[:.]/g, '-');
   return `${prefix}_${projectName}_${dateStr}`;
 }
 
-/**
- * Download content as a file to the user's device
- * @param {string} content - The file content to download
- * @param {string} mimeType - MIME type (e.g., 'text/markdown', 'application/json')
- * @param {string} fileName - The filename (should include extension)
- * @returns {void}
- * @example
- * downloadFile(markdownContent, 'text/markdown', 'project.md');
- */
 export function downloadFile(content, mimeType, fileName) {
   const blob = new Blob([content], { type: mimeType });
   const url = URL.createObjectURL(blob);

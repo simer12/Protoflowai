@@ -6,9 +6,6 @@ const cors = require('cors');
 const path = require('path');
 require('dotenv').config();
 
-// Define __dirname for CommonJS
-const __dirname = path.dirname(new URL(import.meta.url, 'file://').pathname).slice(1);
-
 const app = express();
 const PORT = process.env.PORT || 3002;
 const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key-change-in-production';
@@ -19,6 +16,170 @@ app.use(express.json());
 
 // MySQL Connection Pool
 let pool;
+let fallbackMode = false;
+const fallbackStore = {
+  users: [],
+  projects: [],
+  projectSteps: []
+};
+const fallbackNextIds = {
+  userId: 1,
+  projectId: 1,
+  stepId: 1
+};
+
+function normalizeFallbackId(value) {
+  const numericValue = Number(value);
+  return Number.isNaN(numericValue) ? value : numericValue;
+}
+
+function createFallbackPool() {
+  return {
+    getConnection: async () => ({
+      execute: async (sql, params = []) => {
+        const trimmed = sql.trim().replace(/\s+/g, ' ');
+
+        if (trimmed.startsWith('CREATE DATABASE IF NOT EXISTS')) {
+          return [[]];
+        }
+
+        if (trimmed.startsWith('CREATE TABLE IF NOT EXISTS')) {
+          return [[]];
+        }
+
+        if (trimmed.startsWith('SELECT id FROM users WHERE email = ?')) {
+          const email = params[0];
+          const user = fallbackStore.users.find(u => u.email === email);
+          return [[user ? { id: user.id } : undefined].filter(Boolean)];
+        }
+
+        if (trimmed.startsWith('INSERT INTO users')) {
+          const [email, password, username] = params;
+          const newUser = {
+            id: fallbackNextIds.userId++,
+            email,
+            password,
+            username,
+            created_at: new Date().toISOString()
+          };
+          fallbackStore.users.push(newUser);
+          return [{ insertId: newUser.id }];
+        }
+
+        if (trimmed.startsWith('SELECT * FROM users WHERE email = ?')) {
+          const email = params[0];
+          const users = fallbackStore.users.filter(u => u.email === email);
+          return [users];
+        }
+
+        if (trimmed.startsWith('SELECT * FROM projects WHERE user_id = ? ORDER BY updated_at DESC')) {
+          const userId = normalizeFallbackId(params[0]);
+          const projects = fallbackStore.projects
+            .filter(p => p.user_id === userId)
+            .sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at));
+          return [projects];
+        }
+
+        if (trimmed.startsWith('INSERT INTO projects')) {
+          const [user_id, title, description, api_key] = params;
+          const project = {
+            id: fallbackNextIds.projectId++,
+            user_id,
+            title,
+            description,
+            api_key,
+            generated_code: '',
+            current_step: 'api_input',
+            created_at: new Date().toISOString(),
+            updated_at: new Date().toISOString()
+          };
+          fallbackStore.projects.push(project);
+          return [{ insertId: project.id }];
+        }
+
+        if (trimmed.startsWith('SELECT * FROM projects WHERE id = ? AND user_id = ?')) {
+          const [projectIdParam, userIdParam] = params;
+          const projectId = normalizeFallbackId(projectIdParam);
+          const userId = normalizeFallbackId(userIdParam);
+          const projects = fallbackStore.projects.filter(p => p.id === projectId && p.user_id === userId);
+          return [projects];
+        }
+
+        if (trimmed.startsWith('SELECT * FROM project_steps WHERE project_id = ?')) {
+          const projectId = normalizeFallbackId(params[0]);
+          const steps = fallbackStore.projectSteps.filter(step => step.project_id === projectId);
+          return [steps];
+        }
+
+        if (trimmed.startsWith('SELECT id FROM projects WHERE id = ? AND user_id = ?')) {
+          const [projectIdParam, userIdParam] = params;
+          const projectId = normalizeFallbackId(projectIdParam);
+          const userId = normalizeFallbackId(userIdParam);
+          const project = fallbackStore.projects.find(p => p.id === projectId && p.user_id === userId);
+          return [[project ? { id: project.id } : undefined].filter(Boolean)];
+        }
+
+        if (trimmed.startsWith('UPDATE projects SET')) {
+          const projectId = normalizeFallbackId(params[params.length - 2]);
+          const userId = normalizeFallbackId(params[params.length - 1]);
+          const project = fallbackStore.projects.find(p => p.id === projectId && p.user_id === userId);
+          if (project) {
+            const assignments = trimmed.match(/SET (.*) WHERE/)[1].split(',').map(s => s.trim());
+            let index = 0;
+            assignments.forEach(assign => {
+              const field = assign.split('=')[0].trim();
+              project[field] = params[index++];
+            });
+            project.updated_at = new Date().toISOString();
+          }
+          return [[]];
+        }
+
+        if (trimmed.startsWith('DELETE FROM projects WHERE id = ? AND user_id = ?')) {
+          const [projectIdParam, userIdParam] = params;
+          const projectId = normalizeFallbackId(projectIdParam);
+          const userId = normalizeFallbackId(userIdParam);
+          const index = fallbackStore.projects.findIndex(p => p.id === projectId && p.user_id === userId);
+          const affectedRows = index >= 0 ? 1 : 0;
+          if (index >= 0) {
+            fallbackStore.projects.splice(index, 1);
+            fallbackStore.projectSteps = fallbackStore.projectSteps.filter(step => step.project_id !== projectId);
+          }
+          return [{ affectedRows }];
+        }
+
+        if (trimmed.startsWith('INSERT INTO project_steps')) {
+          const [projectIdParam, step_id, content, approved, feedback] = params;
+          const project_id = normalizeFallbackId(projectIdParam);
+          let step = fallbackStore.projectSteps.find(s => s.project_id === project_id && s.step_id === step_id);
+          if (step) {
+            step.content = content || '';
+            step.approved = Boolean(approved);
+            step.feedback = feedback || '';
+            step.updated_at = new Date().toISOString();
+          } else {
+            step = {
+              id: fallbackNextIds.stepId++,
+              project_id,
+              step_id,
+              content: content || '',
+              approved: Boolean(approved),
+              feedback: feedback || '',
+              created_at: new Date().toISOString(),
+              updated_at: new Date().toISOString()
+            };
+            fallbackStore.projectSteps.push(step);
+          }
+          return [[]];
+        }
+
+        console.warn('Fallback DB does not support SQL:', trimmed);
+        return [[]];
+      },
+      release: () => {}
+    })
+  };
+}
 
 // Initialize database
 async function initializeDatabase() {
@@ -101,10 +262,12 @@ async function initializeDatabase() {
     }
   } catch (error) {
     console.error('✗ Database initialization failed:', error.message);
-    console.log('\n⚠️  MySQL might not be running. Please start MySQL:');
-    console.log('   1. Open XAMPP Control Panel');
-    console.log('   2. Click "Start" button next to MySQL');
-    console.log('   3. Restart this server\n');
+    console.log('\n⚠️  MySQL might not be running or could not initialize. Running in fallback mode using an in-memory store.');
+    console.log('   1. MySQL-backed persistence will not be available.');
+    console.log('   2. Data will be lost when the server restarts.');
+    console.log('   3. Restart with MySQL running for full persistence.\n');
+    fallbackMode = true;
+    pool = createFallbackPool();
   }
 }
 
@@ -455,18 +618,18 @@ app.post('/api/projects/:projectId/steps/:stepId', verifyToken, async (req, res)
 });
 
 // Serve static files from the dist directory (React build)
-app.use(express.static(path.join(__dirname, 'dist')));
-
-// SPA fallback - serve index.html for any non-API routes
-app.get('*', (req, res) => {
-  if (!req.path.startsWith('/api')) {
-    res.sendFile(path.join(__dirname, 'dist', 'index.html'));
-  }
-});
+app.use(express.static('./dist'));
 
 // Health check
 app.get('/api/health', (req, res) => {
   res.json({ status: 'Server is running' });
+});
+
+// SPA fallback - serve index.html for any non-API routes
+app.get('*', (req, res) => {
+  if (!req.path.startsWith('/api')) {
+    res.sendFile(path.resolve('./dist/index.html'));
+  }
 });
 
 // Start server
@@ -476,9 +639,11 @@ app.listen(PORT, async () => {
   // Initialize database
   try {
     await initializeDatabase();
-    console.log('Database tables initialized successfully');
+    if (!fallbackMode) {
+      console.log('Database tables initialized successfully');
+    }
   } catch (error) {
     console.error('Failed to initialize database:', error.message);
-    process.exit(1);
+    console.log('Continuing in fallback mode. Endpoints remain available.');
   }
 });

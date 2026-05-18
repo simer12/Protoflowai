@@ -28,7 +28,7 @@ function MindMapView({ stepId, context, allGeneratedContent = {}, stepLabel = ''
       'design_docs': 'Design Thinking Map',
       'infrastructure': 'Infrastructure Planning',
       'security_review': 'Security Assessment Map',
-      'documentation': 'Documentation Structure',
+      'documentation': 'Documentation Plan',
       'monitoring': 'Monitoring & Ops Map'
     };
     return titleMap[stepId] || 'Mind Map';
